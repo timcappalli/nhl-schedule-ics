@@ -1,4 +1,4 @@
-const ics = require('ics');
+const { createCalendar } = require('./lib/ical');
 const fs = require('fs/promises');
 
 const LEAGUE_MODULES = {
@@ -37,10 +37,6 @@ if (LEAGUE !== 'NHL' && PLAYOFFS_ONLY) {
   process.exit(1);
 }
 
-function convertToEpoch(isoString) {
-  return new Date(isoString).getTime();
-}
-
 (async () => {
   try {
     const { teamName, games: rawGames } = await LEAGUE_MODULES[LEAGUE].getNormalizedSchedule(TEAM, SEASON);
@@ -51,28 +47,25 @@ function convertToEpoch(isoString) {
 
     const events = schedule.map(game => ({
       uid: `${LEAGUE}-${SEASON}-${TEAM}-${game.id}`,
-      productId: `tc-${LEAGUE.toLowerCase()}-to-ics`,
-      method: "PUBLISH",
-      start: convertToEpoch(game.startTimeUTC),
-      startInputType: "utc",
-      startOutputType: "utc",
+      start: game.startTimeUTC,
+      timeZone: game.timeZone,
       duration: { hours: 2, minutes: 30 },
       title: `🏒 ${game.awayTeamName} @ ${game.homeTeamName}`,
       location: game.venue,
       ...(game.gameCenterUrl ? { url: game.gameCenterUrl } : {}),
-      status: "CONFIRMED",
-      calName: `${teamName} ${SEASON.substring(0, 4) + "-" + SEASON.substring(4)} Schedule${LEAGUE !== 'NHL' ? ` (${LEAGUE})` : ''}`,
-      transp: "TRANSPARENT",
-      busyStatus: "FREE"
     }));
 
     console.log(events)
 
-    const icsContent = ics.createEvents(events);
+    const icsContent = createCalendar({
+      productId: `tc-${LEAGUE.toLowerCase()}-to-ics`,
+      calName: `${teamName} ${SEASON.substring(0, 4) + "-" + SEASON.substring(4)} Schedule${LEAGUE !== 'NHL' ? ` (${LEAGUE})` : ''}`,
+      events,
+    });
 
     const filePrefix = LEAGUE === 'NHL' ? '' : `${LEAGUE}-`;
     const suffix = (PLAYOFFS_ONLY ? '-playoffs' : '') + (FUTURE_ONLY ? '-future' : '');
-    await fs.writeFile(`${__dirname}/${filePrefix}${TEAM}-${SEASON}${suffix}.ics`, icsContent.value);
+    await fs.writeFile(`${__dirname}/${filePrefix}${TEAM}-${SEASON}${suffix}.ics`, icsContent);
     console.log(`${teamName} ${SEASON.substring(0, 4) + "-" + SEASON.substring(4)} schedule .ics file successfully generated.`);
 
   } catch (error) {

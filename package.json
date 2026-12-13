@@ -16,9 +16,6 @@
   "license": "MIT",
   "description": "",
   "repository": "github:timcappalli/nhl-schedule-ics",
-  "dependencies": {
-    "ics": "^3.12.1"
-  },
   "engines": {
     "node": ">=22"
   }
