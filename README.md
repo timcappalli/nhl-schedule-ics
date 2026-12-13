@@ -47,4 +47,6 @@ Both `--future-only` and `--playoffs-only` can be combined to output only upcomi
 
 Note: AHL and PWHL calendar events do not include a game-center `url` link, since there's no reliable public deep-link source available for those games.
 
+Note: Event times are written in the venue's local time zone (e.g. `America/Toronto`), so calendar apps show the game's local start time and zone. PWHL events show Eastern time because HockeyTech lists nearly all PWHL games in Eastern, wherever they're played.
+
 4. An .ics file will be generated in the working directory with the name `{TEAM}-{SEASON}[-playoffs][-future].ics` for NHL, or `{LEAGUE}-{TEAM}-{SEASON}[-future].ics` for AHL/PWHL (e.g. `PWHL-BOS-20252026.ics`).
